@@ -65,17 +65,17 @@ function show() {
     const i = part.indexOf("=");
     if (i > 0) { try { q[part.slice(0, i)] = decodeURIComponent(part.slice(i + 1)).trim(); } catch (e) {} }
   }
-  if (!q.id) {
+  if (!q.id && !q.sw) {
     const d = el("div", "empty"); d.append(el("b", "", "Panel Details")); d.append("Scan a panel sticker to see its details.");
     card.append(d); document.title = "Panel Details"; return;
   }
-  document.title = q.id;
-  const sticker = q.seq !== undefined || q.sw !== undefined;   // info stickers: same rows, same order as the Excel
-  const head = el("div", "head"); head.append(el("small", "", sticker ? "Panel ID" : "Assembly ID")); head.append(el("b", "", q.id)); card.append(head);
+  const sticker = q.seq !== undefined || q.sw !== undefined;   // info stickers: same as the printed sticker
+  document.title = sticker ? (q.sw || q.id) : q.id;
+  const head = el("div", "head");
+  const big = sticker ? [["Sequence ID", q.seq || "-"], ["Sandwich Panel ID", q.sw || "-"]] : [["Assembly ID", q.id]];
+  big.forEach(([k, v], i) => { const s = el("small", "", k); if (i) s.style.marginTop = "14px"; head.append(s, el("b", "", v)); });
+  card.append(head);
   const rows = sticker ? [
-    ["Sequence ID", q.seq || "-"],
-    ["Sandwich Panel ID", q.sw || "-"],
-    ["Panel ID", q.id],
     ["Length (mm)", q.len || "-"],
     ["Layer", q.l || "-"],                                     // as printed on the sticker (I, O, IO)
     ["Bundle", q.bn || "-"],
